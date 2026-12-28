@@ -3,7 +3,7 @@
 [![Platform](https://img.shields.io/badge/Platform-Enterprise_Grading-blueviolet?style=for-the-badge)](https://github.com/ahmed-145/MinuteMark)
 [![Security](https://img.shields.io/badge/Security-JWT_--_Bcrypt-success?style=for-the-badge&logo=auth0)](https://github.com/ahmed-145/MinuteMark)
 [![AI Engine](https://img.shields.io/badge/AI_Engine-Llama_3.3_--_Gemini_2.0-blue?style=for-the-badge&logo=google-gemini)](https://github.com/ahmed-145/MinuteMark)
-[![Status](https://img.shields.io/badge/Status-Production_Ready-orange?style=for-the-badge)](https://github.com/ahmed-145/MinuteMark)
+[![Status](https://img.shields.io/badge/Status-Prototype-orange?style=for-the-badge)](https://github.com/ahmed-145/MinuteMark)
 
 > **"Grades in 60 seconds, not 3 weeks."**  
 > MinuteMark is the world's most advanced AI-native exam grading platform, built to scale from individual classrooms to entire university departments.
