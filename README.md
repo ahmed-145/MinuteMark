@@ -61,8 +61,6 @@ The [ASAP-SAS audit](scripts/accuracy_audit.py) selects the first 10 answers for
 | :--- | :--- | :--- | :--- | :--- |
 | **Exact Match Rate** | **50%** | 10 answers | Unknown | [5 scores matched the human grader](scripts/benchmark.py) |
 | **Mean Absolute Error** | **0.50** | 10 answers | Unknown | [Recompute on the 0–3 mark scale](scripts/benchmark.py) |
-| **Bilingual Accuracy** | **99%** | Unknown | Unknown | One-off audit of language detection and routing. [No routing labels in CSV](scripts/benchmark.py) |
-| **Inference Latency** | **< 3s** | Unknown | Unknown | One-off audit of Llama 3.3 per-question average. [No timings in CSV](scripts/benchmark.py) |
 
 Run `python3 scripts/benchmark.py` from the repository root to recompute the two grading metrics offline.
 
