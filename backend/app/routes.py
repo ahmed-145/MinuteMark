@@ -5,13 +5,15 @@ import re
 from collections import defaultdict
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, UploadFile, status
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from sqlalchemy.orm import Session
 from fastapi.security import OAuth2PasswordRequestForm
 
 from app import models, schemas
-from app.database import get_db
-from app.grading import grade_answer, infer_weak_areas, detect_exam_boundaries
+from app.database import SessionLocal, get_db
+from app.grading import (
+    detect_exam_boundaries, extract_batch_answers, grade_answer, infer_weak_areas, valid_groups,
+)
 from app.ocr import extract_text, extract_text_pages, save_upload
 from app.plagiarism import check_plagiarism
 from app.auth import get_password_hash, verify_password, create_access_token, get_current_user
@@ -207,11 +209,11 @@ async def submit_answers(
 
 # ── POST /exams/:id/submit/batch ──────────────────────────────────────────────
 
-@router.post("/exams/{exam_id}/submit/batch", status_code=202)
+@router.post("/exams/{exam_id}/submit/batch", status_code=202, response_model=schemas.BatchUpload)
 async def submit_batch(
     exam_id: str,
+    background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
-    background_tasks: BackgroundTasks = None,
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user)
 ):
@@ -227,23 +229,114 @@ async def submit_batch(
     file_path = save_upload(contents, file.filename or "batch.pdf")
     pages_text = extract_text_pages(file_path)
     
-    if not pages_text:
+    if not any(page.strip() for page in pages_text):
         raise HTTPException(status_code=422, detail="No text could be extracted from the file")
 
-    # AI detect groups
-    groups = await detect_exam_boundaries(pages_text)
-    
-    # Trigger background processing for each group
-    if background_tasks:
-        background_tasks.add_task(_process_batch_groups, exam_id, groups, pages_text, db)
-    
-    return {"status": "batch_accepted", "students_detected": len(groups), "total_pages": len(pages_text)}
+    batch_id = models.gen_uuid()
+    try:
+        groups = await detect_exam_boundaries(pages_text)
+    except Exception:
+        error = "Student grouping request failed. No submissions were graded."
+    else:
+        error = None if valid_groups(groups, len(pages_text)) else (
+            "Invalid student groups. Every page must appear exactly once in a nonempty group."
+        )
+
+    if error:
+        db.add(models.BatchItem(batch_id=batch_id, exam_id=exam_id, status="failed", error=error))
+        db.commit()
+        # The dashboard treats any 2xx upload response as grading started.
+        return JSONResponse(status_code=502, content={
+            "batch_id": batch_id, "status": "failed", "students_detected": 0,
+            "total_pages": len(pages_text), "detail": error,
+        })
+
+    jobs = []
+    for index, group in enumerate(groups, 1):
+        item_id = models.gen_uuid()
+        db.add(models.BatchItem(id=item_id, batch_id=batch_id, exam_id=exam_id, student_index=index))
+        jobs.append((item_id, sorted(group)))
+    db.commit()
+    background_tasks.add_task(_process_batch_groups, jobs, pages_text)
+    return schemas.BatchUpload(batch_id=batch_id, status="batch_accepted",
+                               students_detected=len(groups), total_pages=len(pages_text))
 
 
-async def _process_batch_groups(exam_id: str, groups: list[list[int]], pages: list[str], db_session: Session):
-    # For now, we simulate individual submissions
-    # A full implementation would use a specialized LLM call to extract per-question answers from the block
-    pass
+async def _process_batch_groups(jobs: list[tuple[str, list[int]]], pages: list[str]):
+    for item_id, group in jobs:
+        with SessionLocal() as db:
+            item = db.get(models.BatchItem, item_id)
+            item.status = "processing"
+            db.commit()
+            error = "Answer extraction failed"
+            try:
+                exam = db.get(models.Exam, item.exam_id)
+                text = "\n".join(pages[i] for i in group)
+                name, answers = await extract_batch_answers(
+                    text, [q.question_text for q in exam.questions]
+                )
+                submission = models.Submission(
+                    exam_id=exam.id, student_name=name or f"Student {item.student_index}",
+                    total_score=0.0,
+                )
+                error = "Grading failed"
+                for question, answer in zip(exam.questions, answers, strict=True):
+                    result = await grade_answer(
+                        question_text=question.question_text, max_marks=question.max_marks,
+                        grading_mode=exam.grading_mode, answer_key=question.answer_key,
+                        rubric=question.rubric, student_answer=answer,
+                        course_material=exam.course_material_text,
+                    )
+                    submission.answers.append(models.Answer(
+                        question_id=question.id, answer_text=answer, ai_score=result["score"],
+                        final_score=result["score"], ai_feedback=result["feedback"],
+                        ai_confidence=result["confidence"],
+                    ))
+                    submission.total_score += result["score"]
+                error = "Saving submission failed"
+                item.submission = submission
+                item.status = "completed"
+                db.commit()
+            except Exception:
+                db.rollback()
+                item.status = "failed"
+                item.error = error
+                db.commit()
+
+
+@router.get("/exams/{exam_id}/batches/{batch_id}", response_model=schemas.BatchStatus)
+def batch_status(
+    exam_id: str, batch_id: str, db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    items = (db.query(models.BatchItem).join(models.Exam)
+             .filter(models.BatchItem.exam_id == exam_id, models.BatchItem.batch_id == batch_id,
+                     models.Exam.owner_id == current_user.id)
+             .order_by(models.BatchItem.student_index).all())
+    if not items:
+        raise HTTPException(status_code=404, detail="Batch not found")
+    if items[0].student_index is None:
+        return schemas.BatchStatus(batch_id=batch_id, status="failed", error=items[0].error,
+                                   total=0, completed=0, failed=0, submissions=[])
+
+    results = [schemas.BatchResult(
+        student_index=item.student_index, status=item.status, error=item.error,
+        submission_id=item.submission_id,
+        student_name=item.submission.student_name if item.submission else None,
+        total_score=item.submission.total_score if item.submission else None,
+    ) for item in items]
+    completed = sum(item.status == "completed" for item in items)
+    failed = sum(item.status == "failed" for item in items)
+    if all(item.status == "pending" for item in items):
+        state = "pending"
+    elif completed + failed < len(items):
+        state = "processing"
+    elif completed and failed:
+        state = "partial_success"
+    else:
+        state = "completed" if completed else "failed"
+    return schemas.BatchStatus(batch_id=batch_id, status=state, total=len(items),
+                               completed=completed, failed=failed, submissions=results)
 
 
 # ── GET /exams/:id/submissions ────────────────────────────────────────────────

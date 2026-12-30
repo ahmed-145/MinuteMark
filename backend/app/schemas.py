@@ -225,3 +225,29 @@ class UserOut(BaseModel):
 class Token(BaseModel):
     access_token: str
     token_type: str
+
+
+class BatchUpload(BaseModel):
+    batch_id: str
+    status: str
+    students_detected: int
+    total_pages: int
+
+
+class BatchResult(BaseModel):
+    student_index: int
+    student_name: Optional[str]
+    submission_id: Optional[str]
+    status: str
+    total_score: Optional[float]
+    error: Optional[str]
+
+
+class BatchStatus(BaseModel):
+    batch_id: str
+    status: str
+    total: int
+    completed: int
+    failed: int
+    submissions: list[BatchResult]
+    error: Optional[str] = None

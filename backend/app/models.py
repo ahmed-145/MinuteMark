@@ -85,3 +85,17 @@ class Answer(Base):
 
     submission = relationship("Submission", back_populates="answers")
     question = relationship("Question", back_populates="answers")
+
+
+class BatchItem(Base):
+    __tablename__ = "batch_items"
+
+    id = Column(String(36), primary_key=True, default=gen_uuid)
+    batch_id = Column(String(36), nullable=False, index=True)
+    exam_id = Column(String(36), ForeignKey("exams.id"), nullable=False)
+    # A null index records a grouping failure before any students were identified.
+    student_index = Column(Integer, nullable=True)
+    submission_id = Column(String(36), ForeignKey("submissions.id"), unique=True)
+    status = Column(String(20), nullable=False, default="pending")
+    error = Column(Text)
+    submission = relationship("Submission")
