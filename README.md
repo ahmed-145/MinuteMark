@@ -8,8 +8,8 @@
 [![Licence](https://img.shields.io/badge/Licence-AGPL--3.0-blue)](LICENSE)
 [![Status](https://img.shields.io/badge/Status-Prototype-orange?style=for-the-badge)](https://github.com/ahmed-145/MinuteMark)
 
-> **"Grades in 60 seconds, not 3 weeks."**  
-> MinuteMark is the world's most advanced AI-native exam grading platform, built to scale from individual classrooms to entire university departments.
+> **"Grade short answers. Review the feedback."**  
+> MinuteMark is a prototype that helps educators grade English and Arabic exam answers against an answer key or rubric.
 
 ---
 
@@ -34,23 +34,23 @@ graph TD
 ## 🚀 Features
 
 ### 📦 AI-Powered Batch Processing
-Stop uploading files one by one. Scan your entire class stack into a single PDF.
-- **Auto-Split Logic:** Our engine uses Llama 3.3 to detect student names and IDs within a multi-page scan, automatically splitting the document into individual submissions.
-- **Asynchronous Pipeline:** Grading happens in the background. Close the tab and come back when the whole class is finished.
+Upload a single PDF containing multiple students’ exams.
+- **Auto-Split Logic:** MinuteMark asks Llama 3.3 to group pages by student using clues such as names and student IDs.
+- **Asynchronous Pipeline:** The batch endpoint schedules a background task for the page groups. Batch grading is still a placeholder. For individual submissions, MinuteMark grades answers during submission and runs plagiarism checks in the background.
 
-### 🧠 Intelligent Multi-Model Routing
-MinuteMark selects the best "brain" for the task:
-- **Groq (Llama 3.3 70B):** Sub-second English grading with deep pedagogical reasoning.
-- **Google Gemini 2.0 Flash:** Native support for Arabic (Modern Standard Arabic) with culturally aware feedback.
-- **Resilience Engine:** Automatic exponential backoff handles high-volume API requests without dropping a single student.
+### 🧠 Multi-Model Routing
+MinuteMark routes grading requests by the language of the question:
+- **Groq (Llama 3.3 70B):** Grades English answers and provides feedback.
+- **Google Gemini 2.0 Flash:** Grades Arabic answers with instructions to give feedback in Modern Standard Arabic.
+- **Rate Limits:** MinuteMark retries grading requests when a provider returns HTTP 429.
 
 ### 🔍 Academic Integrity Suite
-- **Semantic Plagiarism:** Detects students who copied ideas, not just words. Uses semantic similarity embeddings to flag suspicious answer pairs.
-- **OCR Intelligence:** Handles handwritten text via Tesseract and complex PDF structures via pdfplumber.
+- **Answer Similarity:** MinuteMark asks Groq to score the similarity of answer pairs and flags pairs at or above a similarity threshold for review.
+- **Text Extraction:** MinuteMark uses Tesseract for images and pdfplumber for PDF text.
 
-### 🔐 Enterprise Security
-- **Multi-Tenancy:** Secure JWT-based authentication ensures instructors only access their own data.
-- **Data Isolation:** All exams and submissions are logically isolated at the database layer.
+### 🔐 Access Control
+- **Authentication:** Instructors sign in with JWT-based authentication.
+- **Data Access:** The API checks exam ownership when instructors view submissions or override scores.
 
 ---
 
@@ -87,11 +87,11 @@ docker compose up --build
 ## 📈 Roadmap
 - [x] **Phase 1:** Core AI Grading Logic
 - [x] **Phase 2:** OCR & Plagiarism Detection
-- [x] **Phase 3:** Advanced Class Analytics
+- [x] **Phase 3:** Class Analytics
 - [x] **Phase 4:** JWT Security & Multi-Tenancy
 - [x] **Phase 5:** Batch PDF Processing & LMS Integration
 - [ ] **Phase 6:** Voice-to-Feedback (Audio feedback for students)
 
 ---
 
-*Engineered for speed. Validated for accuracy. Built for educators.*
+*Built for educators. Review AI feedback, adjust scores and explore class results.*
