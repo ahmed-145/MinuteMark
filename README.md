@@ -5,8 +5,8 @@
 [![AI Engine](https://img.shields.io/badge/AI_Engine-Llama_3.3_--_Gemini_2.0-blue?style=for-the-badge&logo=google-gemini)](https://github.com/ahmed-145/MinuteMark)
 
 [![CI](https://github.com/ahmed-145/MinuteMark/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmed-145/MinuteMark/actions/workflows/ci.yml)
-![Licence](https://img.shields.io/badge/Licence-unspecified-lightgrey)
-[![Status](https://img.shields.io/badge/Status-Production_Ready-orange?style=for-the-badge)](https://github.com/ahmed-145/MinuteMark)
+[![Licence](https://img.shields.io/badge/Licence-AGPL--3.0-blue)](LICENSE)
+[![Status](https://img.shields.io/badge/Status-Prototype-orange?style=for-the-badge)](https://github.com/ahmed-145/MinuteMark)
 
 > **"Grades in 60 seconds, not 3 weeks."**  
 > MinuteMark is the world's most advanced AI-native exam grading platform, built to scale from individual classrooms to entire university departments.
@@ -31,7 +31,7 @@ graph TD
 
 ---
 
-## 🚀 "God Mode" Features
+## 🚀 Features
 
 ### 📦 AI-Powered Batch Processing
 Stop uploading files one by one. Scan your entire class stack into a single PDF.
