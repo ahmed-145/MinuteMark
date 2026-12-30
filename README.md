@@ -36,7 +36,7 @@ graph TD
 ### 📦 AI-Powered Batch Processing
 Upload a single PDF containing multiple students’ exams.
 - **Auto-Split Logic:** MinuteMark asks Llama 3.3 to group pages by student using clues such as names and student IDs.
-- **Asynchronous Pipeline:** The batch endpoint schedules a background task for the page groups. Batch grading is still a placeholder. For individual submissions, MinuteMark grades answers during submission and runs plagiarism checks in the background.
+- **Asynchronous Pipeline:** For batch uploads, MinuteMark grades each student’s answers independently in the background and records individual scores and batch progress. For individual submissions, MinuteMark grades answers during submission and runs plagiarism checks in the background.
 
 ### 🧠 Multi-Model Routing
 MinuteMark routes grading requests by the language of the question:
