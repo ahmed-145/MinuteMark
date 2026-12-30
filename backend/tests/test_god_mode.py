@@ -1,4 +1,5 @@
 import pytest
+from app.config import settings
 import os
 from unittest.mock import patch, MagicMock, AsyncMock
 from app.ocr import extract_text, save_upload
@@ -20,7 +21,9 @@ async def test_ocr_dispatch_txt(tmp_path):
 @patch("app.grading._call_groq", new_callable=AsyncMock)
 @patch("app.grading._call_gemini", new_callable=AsyncMock)
 @pytest.mark.asyncio
-async def test_grading_routing(mock_gemini, mock_groq):
+async def test_grading_routing(mock_gemini, mock_groq, monkeypatch):
+    monkeypatch.setattr(settings, "groq_api_key", "test-only")
+    monkeypatch.setattr(settings, "google_ai_api_key", "test-only")
     # English routing
     mock_groq.return_value = {"score": 5, "feedback": "Good", "confidence": 0.9}
     res = await grade_answer("Question?", 10, "answer_key", "Key", None, "Answer")

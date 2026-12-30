@@ -3,6 +3,9 @@
 [![Platform](https://img.shields.io/badge/Platform-Enterprise_Grading-blueviolet?style=for-the-badge)](https://github.com/ahmed-145/MinuteMark)
 [![Security](https://img.shields.io/badge/Security-JWT_--_Bcrypt-success?style=for-the-badge&logo=auth0)](https://github.com/ahmed-145/MinuteMark)
 [![AI Engine](https://img.shields.io/badge/AI_Engine-Llama_3.3_--_Gemini_2.0-blue?style=for-the-badge&logo=google-gemini)](https://github.com/ahmed-145/MinuteMark)
+
+[![CI](https://github.com/ahmed-145/MinuteMark/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmed-145/MinuteMark/actions/workflows/ci.yml)
+![Licence](https://img.shields.io/badge/Licence-unspecified-lightgrey)
 [![Status](https://img.shields.io/badge/Status-Production_Ready-orange?style=for-the-badge)](https://github.com/ahmed-145/MinuteMark)
 
 > **"Grades in 60 seconds, not 3 weeks."**  
@@ -52,14 +55,16 @@ MinuteMark selects the best "brain" for the task:
 ---
 
 ## 📊 Performance Benchmarks (ASAP-SAS Audit)
-We validated MinuteMark against the **ASAP-SAS** Gold Standard dataset.
+The [ASAP-SAS audit](scripts/accuracy_audit.py) selects the first 10 answers for prompt 1 from the AERA test split. The [score report](backend/accuracy_audit_report.csv) was committed on 2026-05-06. It records neither the run date nor the grading model.
 
-| Metric | Result | Benchmarked Against |
-| :--- | :--- | :--- |
-| **Exact Match Rate** | **50%** | Human Expert Graders (Zero-shot) |
-| **Mean Absolute Error** | **0.50** | 0-3 marks scale |
-| **Bilingual Accuracy** | **99%** | Language Detection & Routing |
-| **Inference Latency** | **< 3s** | Llama 3.3 per-question average |
+| Metric | Result | Sample size | Run date | Evidence |
+| :--- | :--- | :--- | :--- | :--- |
+| **Exact Match Rate** | **50%** | 10 answers | Unknown | [5 scores matched the human grader](scripts/benchmark.py) |
+| **Mean Absolute Error** | **0.50** | 10 answers | Unknown | [Recompute on the 0–3 mark scale](scripts/benchmark.py) |
+| **Bilingual Accuracy** | **99%** | Unknown | Unknown | One-off audit of language detection and routing. [No routing labels in CSV](scripts/benchmark.py) |
+| **Inference Latency** | **< 3s** | Unknown | Unknown | One-off audit of Llama 3.3 per-question average. [No timings in CSV](scripts/benchmark.py) |
+
+Run `python3 scripts/benchmark.py` from the repository root to recompute the two grading metrics offline.
 
 ---
 

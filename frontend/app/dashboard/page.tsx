@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback, Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { api, Exam, SubmissionSummary, ClassAnalytics } from "@/lib/api";
 import Link from "next/link";
 

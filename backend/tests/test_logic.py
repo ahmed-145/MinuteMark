@@ -1,4 +1,5 @@
 import pytest
+from app.config import settings
 from app.grading import is_arabic, grade_answer
 from app.plagiarism import check_plagiarism
 from unittest.mock import patch, AsyncMock
@@ -9,7 +10,8 @@ def test_is_arabic():
     assert is_arabic("Mixed hello مرحبا") is True
 
 @pytest.mark.asyncio
-async def test_check_plagiarism_mock():
+async def test_check_plagiarism_mock(monkeypatch):
+    monkeypatch.setattr(settings, "groq_api_key", "test-only")
     # Mocking similarity score to avoid real AI calls
     with patch("app.plagiarism._similarity_score", new_callable=AsyncMock) as mock_score:
         mock_score.return_value = 0.9
@@ -24,7 +26,8 @@ async def test_check_plagiarism_no_existing():
     assert flagged is False
 
 @pytest.mark.asyncio
-async def test_grading_logic_clamping():
+async def test_grading_logic_clamping(monkeypatch):
+    monkeypatch.setattr(settings, "groq_api_key", "test-only")
     # Test that scores are clamped between 0 and max_marks
     with patch("app.grading._call_groq", new_callable=AsyncMock) as mock_call:
         mock_call.return_value = {"score": 15.0, "feedback": "Too high", "confidence": 1.2}
